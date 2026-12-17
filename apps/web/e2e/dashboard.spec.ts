@@ -255,6 +255,7 @@ test('viewer role cannot change anything (UI and API)', async ({ page, browser }
   await expect(vp.getByRole('button', { name: 'Deploy' })).toHaveCount(0);
   await expect(vp.getByRole('button', { name: 'Stop' })).toHaveCount(0);
   await expect(vp.getByRole('link', { name: 'New application' })).toHaveCount(0);
+  await expect(vp.getByRole('link', { name: 'Edit', exact: true })).toHaveCount(0);
   await evidence(vp, '06-viewer-read-only');
   await vp.goto(`/w/${workspaceId}/apps/${appId}/variables`);
   await expect(vp.getByRole('button', { name: 'Add variable' })).toHaveCount(0);

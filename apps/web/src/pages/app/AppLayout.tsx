@@ -224,7 +224,7 @@ export function AppOverview() {
             <p className="text-sm text-muted">No deployments yet.</p>
           )}
         </Card>
-        <Card title="Configuration" className="lg:col-span-2" actions={<Link className="text-sm text-muted hover:text-fg" to={`/w/${ws.id}/apps/${app.id}/settings`}>Edit</Link>}>
+        <Card title="Configuration" className="lg:col-span-2" actions={ws.can('app.update') && <Link className="text-sm text-muted hover:text-fg" to={`/w/${ws.id}/apps/${app.id}/settings`}>Edit</Link>}>
           <dl className="grid gap-x-8 gap-y-2 text-sm sm:grid-cols-2">
             {(
               [
