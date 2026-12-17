@@ -26,7 +26,7 @@ The [historical acceptance report](docs/acceptance-report.md) records 14 passing
 
 1. [x] Run acceptance in a clean Docker environment. Record the commit SHA, Docker and Compose versions, and results. Verified on the isolated GitHub Actions Docker host.
 2. [x] Deploy A, promote B, then try a release returning HTTP 503. Confirm B stays active and rollback restores A using the original image ID without rebuilding. Verified in the same CI run.
-3. [ ] Link reviewed screenshots from the [progress record](docs/PROGRESS.md) and identify the tested environment. The machine-generated report is linked above; screenshot provenance and suitability still need review.
+3. [x] Link reviewed screenshots from the [progress record](docs/PROGRESS.md) and identify the tested environment. Six screenshots from the browser E2E ([CI run 50064416106](https://github.com/The-Null-Catchers/DeployForge/actions/runs/50064416106)) are committed in [`docs/evidence/browser/`](docs/evidence/browser/) with the runner, browser, Docker and Compose versions; each was reviewed against its test's assertions, and the review found and fixed a viewer-visible Edit link.
 
 **Qualification boundary:** This acceptance covers synthetic fixtures and local HTTP domains on the CI host, not production DNS/TLS, the external GitHub App, real traffic, backup/restore of production keys, or deployment-host security qualification. Those remain separate P1/release gates.
 

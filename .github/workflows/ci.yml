@@ -166,6 +166,45 @@ jobs:
               output.write('E2E_SHAS=' + json.dumps(shas) + '\n')
           PYTHON
       - run: pnpm test:e2e
+        env:
+          E2E_EVIDENCE_DIR: ${{ github.workspace }}/browser-evidence
+      - name: Record browser evidence environment
+        run: |
+          cd apps/web
+          node -e '
+            const { chromium } = require("@playwright/test");
+            const fs = require("node:fs");
+            const { execSync } = require("node:child_process");
+            const sh = (c) => execSync(c).toString().trim();
+            (async () => {
+              const browser = await chromium.launch();
+              const env = {
+                schema: "deployforge-browser-evidence-v1",
+                revision: process.env.GITHUB_SHA,
+                head_revision: process.env.HEAD_SHA,
+                run: `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`,
+                runner: `${process.env.ImageOS} ${process.env.ImageVersion}`,
+                chromium: browser.version(),
+                playwright: require("@playwright/test/package.json").version,
+                docker: sh("docker version --format {{.Server.Version}}"),
+                compose: sh("docker compose version --short"),
+                base_url: process.env.E2E_BASE_URL,
+                screenshots: fs.readdirSync(process.env.EVIDENCE_DIR).filter((f) => f.endsWith(".png")).sort(),
+              };
+              await browser.close();
+              fs.writeFileSync(`${process.env.EVIDENCE_DIR}/environment.json`, JSON.stringify(env, null, 2) + "\n");
+              console.log(env);
+            })();
+          '
+        env:
+          EVIDENCE_DIR: ${{ github.workspace }}/browser-evidence
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deployforge-browser-evidence
+          path: browser-evidence/
+          if-no-files-found: error
+          retention-days: 90
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

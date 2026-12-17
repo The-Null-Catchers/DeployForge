@@ -34,3 +34,4 @@ apps/mobile/android/local.properties
 apps/mobile/ios/Pods/
 apps/mobile/ios/Flutter/Generated.xcconfig
 apps/mobile/ios/Flutter/flutter_export_environment.sh
+browser-evidence/

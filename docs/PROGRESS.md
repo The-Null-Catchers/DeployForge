@@ -60,3 +60,33 @@ checkout evidence. The acceptance report is retained with its original date.
 - Environment notes: Docker Hub rate-limits anonymous pulls here (429); the
   sandbox daemon was configured with `registry-mirrors: ["https://mirror.gcr.io"]`
   (host configuration, not part of the repository).
+
+## Reviewed browser screenshots — 2026-12-17
+
+The browser E2E job saves a full-page screenshot right after the assertions
+for each state pass, and uploads them as `deployforge-browser-evidence`. The
+set in [`docs/evidence/browser/`](evidence/browser/) comes from
+[CI run 50064416106](https://github.com/The-Null-Catchers/DeployForge/actions/runs/50064416106) at commit `88d2534e3cc6c50e07d44650aa92ff1e4fa7a2a6`;
+[`environment.json`](evidence/browser/environment.json) records the run.
+
+- Tested environment: GitHub Actions `ubuntu-24.04` runner (image
+  ubuntu24 20261129.29.1), Docker 28.0.4, Compose 2.38.2, Playwright 1.63.0
+  with Chromium 153.0.8010.12, the stack from `scripts/acceptance.sh` served at
+  `http://deploy.acceptance.localhost:18080`, synthetic fixture repository and
+  synthetic users.
+- Each screenshot was checked by eye against what its test asserts:
+
+| Screenshot | Shows |
+| --- | --- |
+| [01](evidence/browser/01-deployment-succeeded-with-build-log.png) | Deployment #1 succeeded through all six stages, BuildKit log, active release |
+| [02](evidence/browser/02-variables-secret-hidden.png) | Variables: plain value shown, secret value masked |
+| [03](evidence/browser/03-runtime-logs.png) | Runtime logs streamed from the active container (version A) |
+| [04](evidence/browser/04-rollback-confirmation.png) | Rollback dialog: no rebuild, expired-credential and migration warnings |
+| [05](evidence/browser/05-rollback-reused-image.png) | Deployment #3 rolled back to #1, clone and build skipped ("Reused image") |
+| [06](evidence/browser/06-viewer-read-only.png) | Viewer role: no deploy, lifecycle or edit controls |
+
+- Defect found in the review: the first run showed viewers an **Edit** link on
+  the overview's Configuration card, pointing to settings they cannot change.
+  The link now follows the `app.update` permission and the viewer test
+  asserts it is absent; screenshot 06 is from after the fix.
+- Not shown: production DNS/TLS, the GitHub App flow, mobile layouts.
