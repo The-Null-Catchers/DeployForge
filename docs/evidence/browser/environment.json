@@ -1,0 +1,20 @@
+{
+  "schema": "deployforge-browser-evidence-v1",
+  "revision": "cb8a52c8299761e3ad48da040e1a6deb3cc224d9",
+  "head_revision": "88d2534e3cc6c50e07d44650aa92ff1e4fa7a2a6",
+  "run": "https://github.com/The-Null-Catchers/DeployForge/actions/runs/50064416106",
+  "runner": "ubuntu24 20261129.29.1",
+  "chromium": "153.0.8010.12",
+  "playwright": "1.63.0",
+  "docker": "28.0.4",
+  "compose": "2.38.2",
+  "base_url": "http://deploy.acceptance.localhost:18080",
+  "screenshots": [
+    "01-deployment-succeeded-with-build-log.png",
+    "02-variables-secret-hidden.png",
+    "03-runtime-logs.png",
+    "04-rollback-confirmation.png",
+    "05-rollback-reused-image.png",
+    "06-viewer-read-only.png"
+  ]
+}
