@@ -80,3 +80,14 @@ export async function fixtureShas(): Promise<Record<string, string>> {
     readFileSync(new URL('../../../.tmp/fixture/shas.json', import.meta.url), 'utf8'),
   ) as Record<string, string>;
 }
+
+/**
+ * Saves a full-page screenshot for the portfolio evidence artifact when
+ * E2E_EVIDENCE_DIR is set. Call it only after the assertions for that state
+ * have passed, so every saved screenshot shows a verified state.
+ */
+export async function evidence(page: Page, name: string): Promise<void> {
+  const dir = process.env.E2E_EVIDENCE_DIR;
+  if (!dir) return;
+  await page.screenshot({ path: `${dir}/${name}.png`, fullPage: true });
+}

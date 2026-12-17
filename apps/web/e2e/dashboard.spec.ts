@@ -4,6 +4,7 @@ import {
   fixtureShas,
   FIXTURE_REPO,
   login,
+  evidence,
   OWNER,
   ownerApi,
   uniqueSlug,
@@ -68,6 +69,7 @@ test('create an application with variables, deploy it, and inspect status and lo
   await expect(page.getByRole('log')).toContainText('Built image');
   await expect(page.getByRole('log')).not.toContainText('e2e-super-secret-token');
   await expect(page.getByText('Traffic now routed to deployment #1')).toBeVisible();
+  await evidence(page, '01-deployment-succeeded-with-build-log');
 
   // The application answers through the proxy.
   const res = await viaProxy(`${slug}.${APPS_DOMAIN}`, '/version');
@@ -82,12 +84,14 @@ test('create an application with variables, deploy it, and inspect status and lo
   await expect(page.getByText('hello from e2e')).toBeVisible();
   await expect(page.getByLabel('Secret value hidden')).toBeVisible();
   await expect(page.locator('body')).not.toContainText('e2e-super-secret-token');
+  await evidence(page, '02-variables-secret-hidden');
 
   // Runtime logs stream.
   await page.getByRole('link', { name: 'Runtime logs' }).click();
   await expect(page.getByRole('log')).toContainText('listening on 0.0.0.0:3000', {
     timeout: 30_000,
   });
+  await evidence(page, '03-runtime-logs');
 });
 
 test('configure variables: add, replace without revealing, delete', async ({ page }) => {
@@ -215,11 +219,13 @@ test('request a rollback to a retained release', async ({ page }) => {
   await expect(dialog).toContainText('Nothing is rebuilt');
   await expect(dialog).toContainText('expired or been revoked');
   await expect(dialog).toContainText('does not undo database migrations');
+  await evidence(page, '04-rollback-confirmation');
   await dialog.getByRole('button', { name: 'Roll back to #1' }).click();
   await expect(page.getByRole('heading', { name: /Deployment #3/ })).toBeVisible();
   await expect(page.getByText(/using its retained image/)).toBeVisible();
   await expect(page.getByText('Succeeded').first()).toBeVisible({ timeout: 120_000 });
   await expect(page.getByText('Reused image').first()).toBeVisible();
+  await evidence(page, '05-rollback-reused-image');
   expect(JSON.parse((await viaProxy(`${slug}.${APPS_DOMAIN}`, '/version')).body).version).toBe('A');
 });
 
@@ -249,6 +255,7 @@ test('viewer role cannot change anything (UI and API)', async ({ page, browser }
   await expect(vp.getByRole('button', { name: 'Deploy' })).toHaveCount(0);
   await expect(vp.getByRole('button', { name: 'Stop' })).toHaveCount(0);
   await expect(vp.getByRole('link', { name: 'New application' })).toHaveCount(0);
+  await evidence(vp, '06-viewer-read-only');
   await vp.goto(`/w/${workspaceId}/apps/${appId}/variables`);
   await expect(vp.getByRole('button', { name: 'Add variable' })).toHaveCount(0);
   // The server enforces the same rules if the UI is bypassed.
