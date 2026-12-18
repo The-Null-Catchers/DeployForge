@@ -20,6 +20,35 @@ from 29 September 2026. It is historical evidence, not proof that the current
 checkout can reproduce those results. CI generates a fresh report and keeps Go
 and full-stack checks mandatory. See [progress](docs/PROGRESS.md).
 
+## Architecture
+
+```text
+apps/web          React dashboard (Vite)
+apps/api          NestJS API and deployment worker, Prisma/PostgreSQL, BullMQ/Redis
+services/runner   Go runner: BuildKit builds, containers, image ownership; the only Docker socket user
+infra             Compose files and Caddy, which routes traffic to the active release
+```
+
+The API decides what should run and records it in PostgreSQL. The runner carries out signed requests. Caddy only receives a new route after a candidate passes its health check. The [case study](docs/CASE_STUDY.md) explains these choices and walks through a failed release.
+
+## Tests and evidence
+
+| Suite | Covers |
+|---|---|
+| `pnpm test`, `pnpm test:integration` | API units; migrations and API integration against disposable PostgreSQL and Redis |
+| `go test -race ./...` in `services/runner` | Builds, cancellation, HMAC request signing, image ownership, real Docker integration |
+| `scripts/acceptance.sh all` | 14 real-Docker checks: promotion, a 503 release rejected, rollback without rebuilding, build and startup failures, concurrent requests, proxy failure, worker crash, reconciliation, service restarts, scoped deletion |
+| Playwright (`apps/web/e2e`) | Deploy, variables with a hidden secret, logs, rollback, and a viewer who cannot change anything in the UI or API |
+
+All of these run in CI. Reviewed screenshots from a browser run are in [`docs/evidence/browser/`](docs/evidence/browser/), with the tested environment.
+
+### Limits
+
+- Single server for trusted teams; the runner can control the host's Docker daemon.
+- Acceptance uses synthetic apps and local HTTP domains. Public DNS/TLS, a real GitHub App, real traffic and backup and restore of production keys have not been verified.
+- No preview environments or blue/green strategies beyond the health-gated switch.
+- No Flutter client in this checkout.
+
 ## Prerequisites
 
 - Node.js 22.12 or later; pnpm 10.33.0 (`packageManager` in `package.json`).
